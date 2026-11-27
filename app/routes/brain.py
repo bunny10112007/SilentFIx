@@ -31,7 +31,7 @@ class ExecuteIntentRequest(BaseModel):
 
 @router.post("/decide", response_model=BrainDecision)
 async def decide_intent(req: IntentRequest) -> BrainDecision:
-    """Analyze user prompt using Gemini 3.5 Flash Lite structured outputs.
+    """Analyze user prompt using Gemini 4 Hydrogen structured outputs.
 
     If parameters are missing, returns action_type='NEEDS_INFO'.
     When complete, issues single-use execution token.

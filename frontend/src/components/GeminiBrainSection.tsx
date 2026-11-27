@@ -146,7 +146,7 @@ export const GeminiBrainSection: React.FC<GeminiBrainSectionProps> = ({ onVoiceA
               Layer 4: Gemini AI Brain & Safe Git Terminal Executor
             </h2>
             <p className="text-xs text-slate-400">
-              Gemini 3.5 Flash Lite structured outputs for parameter gathering. Transitions to <code className="text-amber-400 font-mono">NEEDS_INFO</code> on missing parameters. Executes via <code className="text-amber-400 font-mono">git.exe (shell=False)</code>.
+              Gemini 4 Hydrogen structured outputs for parameter gathering. Transitions to <code className="text-amber-400 font-mono">NEEDS_INFO</code> on missing parameters. Executes via <code className="text-amber-400 font-mono">git.exe (shell=False)</code>.
             </p>
           </div>
         </div>

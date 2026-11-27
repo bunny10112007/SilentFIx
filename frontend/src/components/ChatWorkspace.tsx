@@ -297,7 +297,7 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
           />
           <div className="flex items-center justify-between pt-1">
             <span className="text-[11px] text-zinc-500 px-1">
-              {voiceNote ?? "Gemini 3.5 Flash Lite · Backend Safety Filters On"}
+              {voiceNote ?? "Gemini 4 Hydrogen · Backend Safety Filters On"}
             </span>
             <div className="flex items-center gap-2">
               <button

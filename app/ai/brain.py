@@ -230,13 +230,14 @@ def deterministic_intent_resolution(prompt: str, context: Optional[dict[str, Any
 
 
 async def plan_intent_with_gemini(prompt: str, context: Optional[dict[str, Any]] = None) -> BrainDecision:
-    """Use Gemini 3.5 Flash Lite (or configured GEMINI_MODEL) structured output
+    """Use Gemini 4 Hydrogen (or configured GEMINI_MODEL) structured output
 
     to resolve intent. Falls back to deterministic intent resolution if API key
     is absent or request fails.
     """
     gemini_api_key = os.getenv("GEMINI_API_KEY")
-    gemini_model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    gemini_model = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip()
+    thinking_level = os.getenv("GEMINI_THINKING_LEVEL", "MEDIUM").strip().upper()
 
     if not gemini_api_key or not gemini_api_key.strip():
         logger.info("GEMINI_API_KEY not configured; using deterministic intent engine.")
@@ -265,7 +266,7 @@ async def plan_intent_with_gemini(prompt: str, context: Optional[dict[str, Any]]
         "systemInstruction": {"parts": [{"text": system_instruction}]},
         "generationConfig": {
             "responseMimeType": "application/json",
-            "temperature": 0.1,
+            "thinkingConfig": {"thinkingLevel": thinking_level},
         },
     }
 
