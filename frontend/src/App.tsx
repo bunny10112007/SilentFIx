@@ -1,16 +1,22 @@
 // frontend/src/App.tsx
-import React, { useState } from "react";
+import { useState } from "react";
 import { MotionConfig } from "framer-motion";
+import { PanelRightClose, PanelRightOpen } from "lucide-react";
 import { Sidebar } from "./components/Sidebar";
 import { AIChatbot } from "./components/AIChatbot";
-import { CliIsolatorPanel } from "./components/CliIsolatorPanel";
-import { TerminalPane } from "./components/TerminalPane";
 import { FolderRepairPanel } from "./components/FolderRepairPanel";
-import { CliIsolatorMode } from "./components/CliIsolatorMode";
-import { TerminalAssistantMode } from "./components/TerminalAssistantMode";
+import { CliIsolatorPanel } from "./components/CliIsolatorPanel";
+import { TerminalAssistantPanel } from "./components/TerminalAssistantPanel";
+import { TerminalPane } from "./components/TerminalPane";
 import { useSilentFixChat } from "./hooks/useSilentFixChat";
 import type { TerminalEntry } from "./types/workspace";
 import type { WorkspaceMode } from "./types/pillars";
+
+const PILLAR_LABELS: Record<Exclude<WorkspaceMode, "chat">, string> = {
+  folder_repair: "Folder & Legacy Repair",
+  cli_isolator: "Broken CLI Isolator",
+  terminal_assistant: "Terminal Assistant",
+};
 
 export function App() {
   const chat = useSilentFixChat();
@@ -36,7 +42,7 @@ export function App() {
         body: JSON.stringify({
           session_id: chat.activeSession.id,
           command: cmd,
-          cwd: chat.activeSession.folderPath ?? terminalCwd,
+          cwd: terminalCwd,
         }),
       });
       const data = (await res.json()) as {
@@ -60,6 +66,19 @@ export function App() {
           blocked: data.blocked,
         },
       ]);
+    } catch {
+      setTerminalEntries((prev) => [
+        ...prev,
+        {
+          id: `t_${Date.now()}_err`,
+          cwd: terminalCwd,
+          command: cmd,
+          stdout: "",
+          stderr: "Could not reach /api/terminal/exec on port 8000.",
+          exitCode: 500,
+          blocked: false,
+        },
+      ]);
     } finally {
       setIsRunningCmd(false);
     }
@@ -68,6 +87,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="h-screen w-screen overflow-hidden flex bg-[#0B0D12] text-zinc-100">
+        {/* Left Navigation Sidebar */}
         <Sidebar
           activeMode={activeMode}
           onSelectMode={setActiveMode}
@@ -90,36 +110,8 @@ export function App() {
           isRepairingFolder={chat.isThinking}
         />
 
-        {activeMode === "folder_repair" && (
-          <FolderRepairPanel
-            onSelectWorkingDir={(folderPath) => {
-              setTerminalCwd(folderPath);
-              chat.setFolderContext(folderPath);
-            }}
-            onPasteToTerminal={handlePasteToTerminal}
-            onRunInTerminal={(cmd) => void handleRunTerminalCommand(cmd)}
-          />
-        )}
-
-        {activeMode === "cli_isolator" && (
-          <CliIsolatorMode
-            terminalOpen={terminalOpen}
-            onToggleTerminal={() => setTerminalOpen((v) => !v)}
-            onPasteToTerminal={handlePasteToTerminal}
-            onRunInTerminal={(cmd) => void handleRunTerminalCommand(cmd)}
-          />
-        )}
-
-        {activeMode === "terminal_assistant" && (
-          <TerminalAssistantMode
-            terminalOpen={terminalOpen}
-            onToggleTerminal={() => setTerminalOpen((v) => !v)}
-            onPasteToTerminal={handlePasteToTerminal}
-            onRunInTerminal={(cmd) => void handleRunTerminalCommand(cmd)}
-          />
-        )}
-
-        {activeMode === "chat" && (
+        {/* Center Active Workspace */}
+        {activeMode === "chat" ? (
           <AIChatbot
             messages={chat.activeSession.messages}
             activeFolder={chat.activeSession.folderPath}
@@ -129,14 +121,69 @@ export function App() {
             onToggleTerminal={() => setTerminalOpen((v) => !v)}
             onSendMessage={chat.sendMessage}
             onCancelRequest={chat.cancelRequest}
-            onAttachFolder={chat.setFolderContext}
+            onAttachFolder={(folderPath) => {
+              chat.setFolderContext(folderPath);
+              if (folderPath) setTerminalCwd(folderPath);
+            }}
             onPasteToTerminal={handlePasteToTerminal}
             onRunInTerminal={(cmd) => void handleRunTerminalCommand(cmd)}
             onTriggerSandbox={chat.runCloudPretest}
             onTriggerFolderScan={chat.runFolderScan}
           />
+        ) : (
+          <div className="flex-1 flex flex-col min-w-0">
+            <header className="h-10 px-4 border-b border-white/10 flex items-center justify-between bg-[#0B0D12]">
+              <span className="text-xs font-medium text-zinc-300">
+                {PILLAR_LABELS[activeMode]}
+              </span>
+              <button
+                type="button"
+                onClick={() => setTerminalOpen((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/10 text-xs text-zinc-300 transition"
+              >
+                {terminalOpen ? (
+                  <>
+                    <PanelRightClose className="w-3.5 h-3.5" />
+                    Hide Terminal
+                  </>
+                ) : (
+                  <>
+                    <PanelRightOpen className="w-3.5 h-3.5" />
+                    Open Terminal
+                  </>
+                )}
+              </button>
+            </header>
+
+            {activeMode === "folder_repair" && (
+              <FolderRepairPanel
+                onSelectWorkingDir={(folderPath) => {
+                  setTerminalCwd(folderPath);
+                  chat.setFolderContext(folderPath);
+                }}
+                onPasteToTerminal={handlePasteToTerminal}
+                onRunInTerminal={(cmd) => void handleRunTerminalCommand(cmd)}
+              />
+            )}
+
+            {activeMode === "cli_isolator" && (
+              <CliIsolatorPanel
+                activeFolder={terminalCwd}
+                onPasteToTerminal={handlePasteToTerminal}
+                onRunInTerminal={(cmd) => void handleRunTerminalCommand(cmd)}
+              />
+            )}
+
+            {activeMode === "terminal_assistant" && (
+              <TerminalAssistantPanel
+                onPasteToTerminal={handlePasteToTerminal}
+                onRunInTerminal={(cmd) => void handleRunTerminalCommand(cmd)}
+              />
+            )}
+          </div>
         )}
 
+        {/* Right Half-Window Filtered PowerShell Terminal */}
         {terminalOpen && (
           <TerminalPane
             sessionId={chat.activeSession.id}

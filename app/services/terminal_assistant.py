@@ -178,14 +178,16 @@ def _ask_gemini_guide_sync(user_task: str) -> _GeminiPlan | None:
             "Never invent cmdlets or flags. Never use rm -rf, setx PATH, or Invoke-Expression. "
             "If the user's request is ambiguous, set needs_clarification=true and steps=[]."
         )
+        model_id = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip()
+        thinking_level = os.getenv("GEMINI_THINKING_LEVEL", "MEDIUM").strip().upper()
         resp = client.models.generate_content(
-            model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
+            model=model_id,
             contents=user_task,
             config=types.GenerateContentConfig(
                 system_instruction=sys_prompt,
                 response_mime_type="application/json",
                 response_schema=_GeminiPlan,
-                temperature=0.0,
+                thinking_config=types.ThinkingConfig(thinking_level=thinking_level),
             ),
         )
         return _GeminiPlan.model_validate_json(resp.text)

@@ -70,7 +70,8 @@ def _ask_gemini_sync(prompt: str, context: str) -> _GeminiFixSchema | None:
     if not api_key:
         return None
 
-    model_id = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+    model_id = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip()
+    thinking_level = os.getenv("GEMINI_THINKING_LEVEL", "MEDIUM").strip().upper()
     sys_instruction = (
         "You are SilentFix, a friendly Windows troubleshooting assistant for students and everyday users. "
         "Explain the root cause in 1-3 simple, jargon-free sentences. "
@@ -87,7 +88,7 @@ def _ask_gemini_sync(prompt: str, context: str) -> _GeminiFixSchema | None:
                 system_instruction=sys_instruction,
                 response_mime_type="application/json",
                 response_schema=_GeminiFixSchema,
-                temperature=0.1,
+                thinking_config=types.ThinkingConfig(thinking_level=thinking_level),
             ),
         )
         if not resp.text:

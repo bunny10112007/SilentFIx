@@ -119,7 +119,8 @@ def _call_gemini_chat_sync(
     if not api_key:
         return None
 
-    model_id = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
+    model_id = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip()
+    thinking_level = os.getenv("GEMINI_THINKING_LEVEL", "MEDIUM").strip().upper()
     try:
         client = genai.Client(
             api_key=api_key,
@@ -147,7 +148,7 @@ def _call_gemini_chat_sync(
                 system_instruction=SYSTEM_PROMPT,
                 response_mime_type="application/json",
                 response_schema=_GeminiChatOutput,
-                temperature=0.0,
+                thinking_config=types.ThinkingConfig(thinking_level=thinking_level),
             ),
         )
         if not resp.text:
@@ -423,7 +424,7 @@ async def chatbot_message(req: ChatbotRequest) -> ChatbotResponse:
         indent=2,
     )
 
-    # 2. Gemini grounded reasoning (temperature=0.0) with offline fallback
+    # 2. Gemini grounded reasoning with offline fallback
     ai_out = await asyncio.to_thread(
         _call_gemini_chat_sync,
         filtered.sanitized_text,
