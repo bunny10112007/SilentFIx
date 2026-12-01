@@ -1,5 +1,8 @@
 # SilentFix Codebase Architecture & Blueprint (v2.0)
 
+<p align="center"><img src="docs/bunnyos-cover.svg" alt="SilentFIx project cover" width="100%"/></p>
+
+
 > **Deterministic Software Repair, Pre-Flight Trust Gate, AWS Audit Ledger, ElevenLabs Voice & AI Terminal Brain**
 >
 > `AGENTIC AI FOR EVERYONE` • `ZERO SHELL INJECTION` • `AWS + ELEVENLABS + GEMINI + WINGET` • `CLI HEALER` • `WIN 11 COMPAT ENGINE` • `CLOUD SANDBOX`
